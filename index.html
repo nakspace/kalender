@@ -7,7 +7,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="build" content="20261129T104344">
+<meta name="build" content="20261129T104607">
 <title>Gemeindekalender Wolfenbüttel</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Newsreader:opsz,wght@6..72,500;6..72,700&display=swap">
@@ -481,11 +481,36 @@ const BIBEL_NT = {"Matthäus":3,"Markus":42,"Lukas":66,"Johannes":108,"Apostelge
   "1. Timotheus":241,"2. Timotheus":245,"Titus":248,"Philemon":250,"1. Petrus":251,"2. Petrus":255,"1. Johannes":258,
   "2. Johannes":262,"3. Johannes":262,"Hebräer":263,"Jakobus":275,"Judas":279,"Offenbarung":281};
 const SEITE_GENAU = {};
+// Verse je Kapitel (Luther-Zählung) für die Schätzung der Seite innerhalb eines Buches
+const VERSE = {
+  "Matthäus":[25,23,17,25,48,34,29,34,38,42,30,50,58,36,39,28,27,35,30,34,46,46,39,51,46,75,66,20],
+  "Markus":[45,28,35,41,43,56,37,38,50,52,33,44,37,72,47,20],
+  "Lukas":[80,52,38,44,39,49,50,56,62,42,54,59,35,35,32,31,37,43,48,47,38,71,56,53],
+  "Johannes":[51,25,36,54,47,71,53,59,41,42,57,50,38,31,27,33,26,40,42,31,25],
+  "Römer":[32,29,31,25,21,23,25,39,33,21,36,21,14,23,33,27],
+  "1. Korinther":[31,16,23,21,13,20,40,13,27,33,34,31,13,40,58,24],
+  "Galater":[24,21,29,31,26,18],"Epheser":[33,23,21,32,33,24],"Philipper":[30,30,21,23],"Kolosser":[29,23,25,18],
+  "Hebräer":[14,18,19,16,14,20,28,13,28,39,40,29,25],"1. Johannes":[10,29,24,21,21],
+  "Offenbarung":[20,29,22,11,14,17,17,13,21,11,19,17,18,20,8,21,18,24,21,15,27,21],
+  "Prediger":[18,26,22,17,19,12,29,17,18,20,10,14],"Micha":[16,13,12,14,14,16,20]
+};
+// Seite schätzen: Anteil der Verse vor der Stelle × Seitenumfang des Buches (Ende = Anfang des nächsten Buches)
+function seiteSchaetzen(b, kap, vers, tab){
+  const v = VERSE[b]; if(!v || !v[kap-1]) return 0;
+  const starts = Object.values(tab).sort((x,y)=>x-y), start = tab[b];
+  const total0 = v.reduce((a,c)=>a+c,0);
+  const end = starts.find(x=>x>start) || Math.round(start + total0/25); // letztes Buch: ca. 25 Verse pro Seite
+  const total = v.reduce((a,c)=>a+c,0), before = v.slice(0,kap-1).reduce((a,c)=>a+c,0) + (vers-1);
+  return Math.floor(start + (before/total) * (end - start));
+}
 function bibelSeite(buch, ref){
   if(SEITE_GENAU[ref]) return SEITE_GENAU[ref];
   const b = buch.replace(/^([1-5])\.\s*/,"$1. ");
-  if(BIBEL_NT[b]) return `NT ab S. ${BIBEL_NT[b]}`;
-  if(BIBEL_AT[b]) return `AT ab S. ${BIBEL_AT[b]}`;
+  const mm = ref.match(/ (\d+),(\d+)/), kap = mm ? +mm[1] : 0, vers = mm ? +mm[2] : 1;
+  const tab = BIBEL_NT[b] ? BIBEL_NT : BIBEL_AT[b] ? BIBEL_AT : null, t = tab===BIBEL_NT ? "NT" : "AT";
+  if(!tab) return "";
+  const est = seiteSchaetzen(b, kap, vers, tab);
+  return est ? `${t} ca. S. ${est}` : `${t} ab S. ${tab[b]}`;
   return "";
 }
 function bibelLinks(html){
