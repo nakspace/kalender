@@ -7,7 +7,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="build" content="20261128T180155">
+<meta name="build" content="20261129T104344">
 <title>Gemeindekalender Wolfenbüttel</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Newsreader:opsz,wght@6..72,500;6..72,700&display=swap">
@@ -79,6 +79,7 @@ h2{font-family:var(--display);font-weight:500;font-size:1.4rem;margin:28px 0 8px
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 a.bibel{color:var(--accent);text-decoration:underline;text-underline-offset:2px;font-weight:700}
 a.bibel:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+.seite{font-size:.78rem;color:var(--muted);white-space:nowrap}
 .lut{font-size:.72rem;font-weight:400;margin-left:5px;text-decoration:none;display:inline-block}
 .swap{color:var(--c-jug);font-weight:700}
 .hl-red{color:var(--c-off);font-weight:700}
@@ -466,10 +467,32 @@ const NAMEN = {
 };
 
 // Bibelstellen in der Unterzeile als Link zur Lutherbibel (bibleserver.com, LUT)
+// Seitenzahlen der NAK-Sonderausgabe Lutherbibel 2017 (mit Apokryphen): Seite, auf der das Buch beginnt.
+// AT und Apokryphen fortlaufend, NT beginnt wieder bei Seite 1.
+// Genaue Seiten für einzelne Bibelstellen können in SEITE_GENAU ergänzt werden, z. B. "Lukas 1,41":"NT S. 67".
+const BIBEL_AT = {"1. Mose":3,"2. Mose":56,"3. Mose":101,"4. Mose":134,"5. Mose":177,"Josua":219,"Richter":244,"Rut":271,
+  "1. Samuel":275,"2. Samuel":310,"1. Könige":339,"2. Könige":372,"1. Chronik":405,"2. Chronik":435,"Esra":471,"Nehemia":482,
+  "Ester":497,"Hiob":506,"Psalm":533,"Sprüche":663,"Prediger":687,"Hohelied":695,"Jesaja":700,"Jeremia":755,"Klagelieder":816,
+  "Hesekiel":821,"Daniel":875,"Hosea":892,"Joel":900,"Amos":903,"Obadja":909,"Jona":910,"Micha":912,"Nahum":917,"Habakuk":919,
+  "Zefanja":922,"Haggai":924,"Sacharja":926,"Maleachi":935,
+  "Judit":943,"Weisheit":959,"Tobias":976,"Tobit":976,"Sirach":990,"Baruch":1036,"1. Makkabäer":1043,"2. Makkabäer":1078};
+const BIBEL_NT = {"Matthäus":3,"Markus":42,"Lukas":66,"Johannes":108,"Apostelgeschichte":137,"Römer":175,"1. Korinther":191,
+  "2. Korinther":207,"Galater":217,"Epheser":222,"Philipper":228,"Kolosser":232,"1. Thessalonicher":235,"2. Thessalonicher":239,
+  "1. Timotheus":241,"2. Timotheus":245,"Titus":248,"Philemon":250,"1. Petrus":251,"2. Petrus":255,"1. Johannes":258,
+  "2. Johannes":262,"3. Johannes":262,"Hebräer":263,"Jakobus":275,"Judas":279,"Offenbarung":281};
+const SEITE_GENAU = {};
+function bibelSeite(buch, ref){
+  if(SEITE_GENAU[ref]) return SEITE_GENAU[ref];
+  const b = buch.replace(/^([1-5])\.\s*/,"$1. ");
+  if(BIBEL_NT[b]) return `NT ab S. ${BIBEL_NT[b]}`;
+  if(BIBEL_AT[b]) return `AT ab S. ${BIBEL_AT[b]}`;
+  return "";
+}
 function bibelLinks(html){
   return html.replace(/((?:[1-5]\. ?)?[A-ZÄÖÜ][a-zäöüß]+) (\d+),(\d+(?:[.\-]\d+)*)/g,(m,buch,kap,vers)=>{
     const ref = buch.replace(/\s/g,"") + kap + "," + vers.replace(/\./g,"-");
-    return `<a class="bibel" href="https://www.bibleserver.com/LUT/${encodeURIComponent(ref)}" target="_blank" rel="noopener">${m}<span class="lut">Luther ↗</span></a>`;
+    const seite = bibelSeite(buch, `${buch} ${kap},${vers}`);
+    return `<a class="bibel" href="https://www.bibleserver.com/LUT/${encodeURIComponent(ref)}" target="_blank" rel="noopener">${m}<span class="lut">Luther ↗</span></a>${seite?` <span class="seite">(${seite})</span>`:""}`;
   });
 }
 
