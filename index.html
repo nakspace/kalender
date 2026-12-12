@@ -7,7 +7,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="build" content="20261129T104607">
+<meta name="build" content="20261212T210519">
 <title>Gemeindekalender Wolfenbüttel</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Newsreader:opsz,wght@6..72,500;6..72,700&display=swap">
@@ -138,7 +138,7 @@ mark{background:#ffe58a;color:inherit;border-radius:2px}
 <div class="wrap">
   <header>
     <h1>Gemeindekalender Wolfenbüttel</h1>
-    <details class="standbox"><summary id="standsum">Stand</summary><p class="stand">Gemeindebrief Dezember 2026 · Quartalsplan vom 20.10.2026 · Quartalsplan 2027 vom 13.11.2026 (ganzes Jahr) · Dienstplan Dezember 2026 · Türschlüsseldienst WF vom 08.11.2026 · Orgelplan Dezember 2026 · Dirigentendienste Dezember 2026 · Blumendienst vom 14.11.2026 · Bibelworte Dezember 2026</p></details>
+    <details class="standbox"><summary id="standsum">Stand</summary><p class="stand">Gemeindebrief Dezember 2026 · Quartalsplan vom 20.10.2026 · Quartalsplan 2027 vom 13.11.2026 (ganzes Jahr) · Dienstplan Dezember 2026 · Türschlüsseldienst WF vom 08.11.2026 · Lokaldienstplan 2027 · Orgelplan Dezember 2026 · Dirigentendienste Dezember 2026 · Blumendienst vom 14.11.2026 · Bibelworte Dezember 2026</p></details>
   </header>
 
   <div class="bar" role="toolbar" aria-label="Filter">
@@ -391,9 +391,12 @@ const TUER = [
   ["2026-12-28",2,GRUPPEN[2]]
 ];
 // 2027: KW 1 (ab 04.01.) Gruppe 3, dann fortlaufend 4, 5, 1, 2, 3 …
-(function(){ const d=new Date(2027,0,4); let g=3;
+// 2027: neuer Lokaldienstplan mit 4 Gruppen (Namen in Klammern wie im Plan)
+const GRUPPEN_2027 = {1:"(Peter), (Dominique), Maurice, Lukas",2:"Karsten, Thomas, Leona",3:"Uwe, Volker, (Meikel)",4:"Markus, Verena, Harry"};
+// ab KW 2 (Mo 04.01.2027) Gruppe 4, dann fortlaufend 1, 2, 3, 4 …
+(function(){ const d=new Date(2027,0,4); let g=4;
   for(let i=0;i<52;i++){ const m=new Date(d); m.setDate(d.getDate()+7*i);
-    TUER.push([m.getFullYear()+"-"+String(m.getMonth()+1).padStart(2,"0")+"-"+String(m.getDate()).padStart(2,"0"),g,GRUPPEN[g]]); g=g%5+1; } })();
+    TUER.push([m.getFullYear()+"-"+String(m.getMonth()+1).padStart(2,"0")+"-"+String(m.getDate()).padStart(2,"0"),g,GRUPPEN_2027[g]]); g=g%4+1; } })();
 
 const WD = ["So","Mo","Di","Mi","Do","Fr","Sa"];
 const MONTHS = ["Januar","Februar","März","April","Mai","Juni","Juli","August","September","Oktober","November","Dezember"];
@@ -457,7 +460,7 @@ const BLUMEN = {};
 const blumenTag = k => BLUMEN[k] ? `<span class="tag blumen">Blumen: ${esc(BLUMEN[k])}</span>` : "";
 
 // Namensauswahl je Dienst (wird aus den Plänen oben erzeugt)
-const splitNames = s => String(s||"").split(/,\s*/).filter(Boolean);
+const splitNames = s => String(s||"").split(/,\s*/).map(x=>x.replace(/[()]/g,"").trim()).filter(Boolean);
 const NAMEN = {
   blumen: [...BLUMEN_REIHE].sort(byDe),
   orgel: [...new Set(Object.values(ORGEL).flatMap(orgelNamen))].sort(byDe),
