@@ -7,7 +7,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="build" content="20261213T152125">
+<meta name="build" content="20261213T152359">
 <title>Gemeindekalender Wolfenbüttel</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Newsreader:opsz,wght@6..72,500;6..72,700&display=swap">
@@ -152,6 +152,7 @@ mark{background:#ffe58a;color:inherit;border-radius:2px}
     <button class="chip" id="f-rein" data-f="rein" aria-pressed="false"><span class="dot legend-dot cat-rein"></span>Reinigung</button>
     <button class="chip" id="f-orgel" data-f="orgel" aria-pressed="false"><span class="dot legend-dot cat-orgel"></span>Orgel</button>
     <button class="chip" id="f-dirigent" data-f="dirigent" aria-pressed="false"><span class="dot legend-dot cat-dirigent"></span>Dirigent</button>
+    <button class="chip" id="f-kaffee" data-f="kaffee" aria-pressed="false"><span class="dot legend-dot cat-gem"></span>Gemeindekaffee</button>
     <button class="chip" id="f-blumen" data-f="blumen" aria-pressed="false"><span class="dot legend-dot cat-blumen"></span>Blumen</button>
     <button class="chip" id="f-tuer" data-f="tuer" aria-pressed="false"><span class="dot legend-dot cat-tuer"></span>Türdienst</button>
     <button class="chip" id="past" aria-pressed="false" title="Vergangene Termine anzeigen">Vergangene</button>
@@ -471,7 +472,10 @@ const blumenTag = k => BLUMEN[k] ? `<span class="tag blumen">Blumen: ${esc(BLUME
 
 // Namensauswahl je Dienst (wird aus den Plänen oben erzeugt)
 const splitNames = s => String(s||"").split(/,\s*/).map(x=>x.replace(/[()]/g,"").trim()).filter(Boolean);
+const KAFFEE = EVENTS.filter(e=>e[3]==="Gemeindekaffee");
+const kaffeeNamen = e => { const m = String(e[4]||"").match(/Gruppe \d+:\s*(.+)$/); return m ? splitNames(m[1]) : []; };
 const NAMEN = {
+  kaffee: [...new Set(KAFFEE.flatMap(kaffeeNamen))].sort(byDe),
   blumen: [...BLUMEN_REIHE].sort(byDe),
   orgel: [...new Set(Object.values(ORGEL).flatMap(orgelNamen))].sort(byDe),
   dirigent: [...new Set(Object.values(DIRIGENT).flatMap(orgelNamen))].sort(byDe),
@@ -580,6 +584,7 @@ function render(opts){
       return `<section class="${cls.join(" ")}" id="d-${k}"><div class="date"><span class="wd">${WD[dow]}</span><span class="n">${d.getDate()}</span></div><div class="items">${feast?`<div class="feast">${esc(feast)}</div>`:""}<div class="ev cat-${cat}"><span class="t">${cat==="rein"?"":gdTime()}</span><div class="what"><div class="ti">${title}</div><div>${content}</div></div></div></div></section>`;
     };
     if(F==="orgel"){ if(ORGEL[k] && (!pf || orgelNamen(ORGEL[k]).includes(pf))) out(single("orgel","Orgel",orgelTag(k))); continue; }
+    if(F==="kaffee"){ const ks = KAFFEE.filter(e=>e[0]===k && (!pf || kaffeeNamen(e).includes(pf))); if(ks.length) out(single("gem","Gemeindekaffee",ks.map(e=>esc(e[4])).join("<br>"))); continue; }
     if(F==="dirigent"){ if(DIRIGENT[k] && (!pf || orgelNamen(DIRIGENT[k]).includes(pf))) out(single("dirigent","Dirigent",dirTag(k))); continue; }
     if(F==="blumen"){ if(blumen && (!pf || BLUMEN[k]===pf)) out(single("blumen","Blumen",blumen)); continue; }
     if(F==="rein"){ if(rg && (!pf || pf==="Gruppe "+rg)) out(single("rein","Reinigung",reinTag(rg))); continue; }
@@ -707,7 +712,7 @@ function exportCsv(start,end,name){
 })();
 // Filterleiste ein-/ausklappen (am Handy standardmäßig zu)
 const more = document.getElementById("more"), moreBtn = document.getElementById("morebtn");
-const FNAME = {all:"",gd:"Gottesdienste",gem:"Gemeinde",jug:"Jugend & Kinder",amt:"Ämter & Bezirk",rein:"Reinigung",orgel:"Orgel",dirigent:"Dirigent",blumen:"Blumen",tuer:"Türdienst"};
+const FNAME = {all:"",gd:"Gottesdienste",gem:"Gemeinde",jug:"Jugend & Kinder",amt:"Ämter & Bezirk",rein:"Reinigung",orgel:"Orgel",dirigent:"Dirigent",kaffee:"Gemeindekaffee",blumen:"Blumen",tuer:"Türdienst"};
 function setMoreLabel(){
   const f = FNAME[filter]||"", extra = [f, showPast?"Vergangene":""].filter(Boolean).join(", ");
   moreBtn.textContent = (extra ? "Filter: "+extra : "Filter") + (more.hidden ? " ▾" : " ▴");
